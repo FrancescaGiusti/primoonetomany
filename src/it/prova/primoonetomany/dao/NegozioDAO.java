@@ -159,7 +159,7 @@ public class NegozioDAO {
     public void populateArticoli(Negozio negozioInput) throws SQLException {
         List<Articolo> articoliNegozio = negozioInput.getArticoli();
         try (Connection c = MyConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement("select a.*, n.id AS n_id,n.nome AS n_nome,n.indirizzo AS n_indirizzo, n.dataapertura from articolo a join negozio n on a.negozio_id = n.id where a.negozio_id=?")) {
+             PreparedStatement ps = c.prepareStatement("select * from articolo a where a.negozio_id=?")) {
             ps.setLong(1, negozioInput.getId());
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -167,14 +167,8 @@ public class NegozioDAO {
                     temp.setNome(rs.getString("nome"));
                     temp.setMatricola(rs.getString("matricola"));
                     temp.setId(rs.getLong("id"));
-
-                    Negozio negozio = new Negozio();
-                    negozio.setId(rs.getLong("n_id"));
-                    negozio.setNome(rs.getString("n_nome"));
-                    negozio.setIndirizzo(rs.getString("n_indirizzo"));
-                    negozio.setDataApertura(
-                            rs.getDate("dataapertura") != null ? rs.getDate("dataapertura").toLocalDate() : null);
-                    temp.setNegozio(negozio);
+                    temp.setNegozio(negozioInput);
+                    negozioInput.getArticoli().add(temp);
                 }
             }
         } catch (Exception e) {
